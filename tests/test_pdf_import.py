@@ -39,3 +39,9 @@ class PdfImportTests(unittest.TestCase):
         add_text_page(self.writer, "Opening page")
         add_text_page(self.writer, "Closing page")
         self.assertEqual(self.read_pdf(), "Opening page\n\nClosing page")
+
+    def test_password_protected_pdf_has_actionable_error(self):
+        add_text_page(self.writer, "Locked page")
+        self.writer.encrypt("presenter-only")
+        with self.assertRaisesRegex(ValueError, "requires a password"):
+            self.read_pdf()

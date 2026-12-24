@@ -156,6 +156,10 @@ def read_script(path):
         return "\n\n".join(slides)
     if extension == ".pdf":
         from pypdf import PdfReader
+        from pypdf.errors import FileNotDecryptedError
 
-        return "\n\n".join(page.extract_text() for page in PdfReader(path).pages)
+        try:
+            return "\n\n".join(page.extract_text() for page in PdfReader(path).pages)
+        except FileNotDecryptedError as error:
+            raise ValueError("This PDF requires a password. Open an unlocked copy or paste the script.") from error
     raise ValueError("Choose a TXT, Markdown, Word, PowerPoint, or text-based PDF file.")
