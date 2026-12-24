@@ -45,3 +45,12 @@ class PdfImportTests(unittest.TestCase):
         self.writer.encrypt("presenter-only")
         with self.assertRaisesRegex(ValueError, "requires a password"):
             self.read_pdf()
+
+    def test_skips_blank_pdf_pages_and_releases_the_file(self):
+        self.writer.add_blank_page(200, 200)
+        add_text_page(self.writer, "Opening")
+        self.writer.add_blank_page(200, 200)
+        add_text_page(self.writer, "Closing")
+        self.writer.add_blank_page(200, 200)
+        self.assertEqual(self.read_pdf(), "Opening\n\nClosing")
+        self.source.unlink()

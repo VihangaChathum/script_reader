@@ -159,7 +159,9 @@ def read_script(path):
         from pypdf.errors import FileNotDecryptedError
 
         try:
-            return "\n\n".join(page.extract_text() for page in PdfReader(path).pages)
+            with path.open("rb") as source:
+                pages = (page.extract_text().strip() for page in PdfReader(source).pages)
+                return "\n\n".join(page for page in pages if page)
         except FileNotDecryptedError as error:
             raise ValueError("This PDF requires a password. Open an unlocked copy or paste the script.") from error
     raise ValueError("Choose a TXT, Markdown, Word, PowerPoint, or text-based PDF file.")
