@@ -45,3 +45,12 @@ class PowerPointImportTests(unittest.TestCase):
         second.notes_slide.notes_text_frame.text = "…"
         second.shapes.add_textbox(0, 0, 100, 100).text = "Visible fallback"
         self.assertEqual(self.read_deck(), "Opening\nSecond line\n\nVisible fallback")
+
+    def test_skips_blank_slide_content_and_preserves_table_line_breaks(self):
+        first = self.slide()
+        first.shapes.add_textbox(0, 0, 100, 100).text = "   "
+        table = first.shapes.add_table(2, 2, 0, 0, 100, 100).table
+        table.cell(0, 1).text = "Table line\vAnother line"
+        self.slide()
+        self.slide().shapes.add_textbox(0, 0, 100, 100).text = "Closing"
+        self.assertEqual(self.read_deck(), "Table line\nAnother line\n\nClosing")

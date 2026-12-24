@@ -115,10 +115,16 @@ def _slide_text(shapes):
         if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
             yield from _slide_text(shape.shapes)
         elif shape.has_text_frame:
-            yield shape.text.replace("\v", "\n")
+            text = shape.text.replace("\v", "\n").strip()
+            if text:
+                yield text
         elif shape.has_table:
             for row in shape.table.rows:
-                yield " ".join(cell.text for cell in row.cells if not cell.is_spanned)
+                cells = (cell.text.replace("\v", "\n").strip()
+                         for cell in row.cells if not cell.is_spanned)
+                text = " ".join(cell for cell in cells if cell)
+                if text:
+                    yield text
 
 
 def read_script(path):
@@ -144,8 +150,9 @@ def read_script(path):
         for slide in Presentation(path).slides:
             notes = slide.notes_slide.notes_text_frame if slide.has_notes_slide else None
             notes_text = notes.text.replace("\v", "\n").strip() if notes else ""
-            slides.append(notes_text if WORD.search(notes_text)
-                          else "\n".join(_slide_text(slide.shapes)))
+            slide_text = notes_text if WORD.search(notes_text) else "\n".join(_slide_text(slide.shapes))
+            if slide_text:
+                slides.append(slide_text)
         return "\n\n".join(slides)
     if extension == ".pdf":
         from pypdf import PdfReader
