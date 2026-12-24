@@ -72,6 +72,15 @@ class Script:
         return matched
 
 
+def _decode_plain(data):
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252")
+
+
 def _slide_text(shapes):
     from pptx.enum.shapes import MSO_SHAPE_TYPE
 
@@ -89,13 +98,8 @@ def read_script(path):
     path = Path(path)
     extension = path.suffix.lower()
     if extension in {".txt", ".md"}:
-        data = path.read_bytes()
-        if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-            return data.decode("utf-16")
-        try:
-            return data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            return data.decode("cp1252")
+        text = _decode_plain(path.read_bytes())
+        return text.replace("\r\n", "\n").replace("\r", "\n")
     if extension == ".docx":
         from docx import Document
         from docx.table import Table

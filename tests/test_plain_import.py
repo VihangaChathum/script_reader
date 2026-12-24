@@ -22,3 +22,10 @@ class PlainImportTests(unittest.TestCase):
         source = self.directory / "script.md"
         source.write_bytes(b"# Opening\nA **short** script.")
         self.assertEqual(read_script(source), "# Opening\nA **short** script.")
+
+    def test_mixed_line_endings_are_normalized(self):
+        for suffix in ("txt", "md"):
+            with self.subTest(suffix=suffix):
+                source = self.directory / f"script.{suffix}"
+                source.write_bytes(b"One\r\nTwo\rThree\n")
+                self.assertEqual(read_script(source), "One\nTwo\nThree\n")
