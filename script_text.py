@@ -85,6 +85,16 @@ def _decode_plain(data):
         return data.decode("cp1252")
 
 
+def _word_text(container):
+    from docx.table import Table
+
+    for block in container.iter_inner_content():
+        if isinstance(block, Table):
+            yield from _word_table_rows(block)
+        else:
+            yield block.text
+
+
 def _word_table_rows(table):
     seen_cells = set()
     for row in table.rows:
@@ -93,7 +103,7 @@ def _word_table_rows(table):
             # The same underlying cell occupies every merged grid position.
             if cell._tc not in seen_cells:
                 seen_cells.add(cell._tc)
-                texts.append(cell.text)
+                texts.append("\n".join(part for part in _word_text(cell) if part.strip()))
         if texts:
             yield " ".join(texts)
 
@@ -125,15 +135,8 @@ def read_script(path):
         return text.replace("\r\n", "\n").replace("\r", "\n")
     if extension == ".docx":
         from docx import Document
-        from docx.table import Table
 
-        parts = []
-        for block in Document(path).iter_inner_content():
-            if isinstance(block, Table):
-                parts.extend(_word_table_rows(block))
-            else:
-                parts.append(block.text)
-        return "\n".join(parts)
+        return "\n".join(_word_text(Document(path)))
     if extension == ".pptx":
         from pptx import Presentation
 

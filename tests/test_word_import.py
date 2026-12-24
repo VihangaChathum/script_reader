@@ -32,3 +32,10 @@ class WordImportTests(unittest.TestCase):
         table.cell(0, 2).text = "Repeat"
         table.cell(1, 2).text = "Repeat"
         self.assertEqual(self.read_document(), "Merged Repeat\nRepeat")
+
+    def test_nested_table_is_read_between_surrounding_paragraphs(self):
+        cell = self.document.add_table(rows=1, cols=1).cell(0, 0)
+        cell.text = "Before"
+        cell.add_table(rows=1, cols=1).cell(0, 0).text = "Nested"
+        cell.add_paragraph("After")
+        self.assertEqual(self.read_document(), "Before\nNested\nAfter")
