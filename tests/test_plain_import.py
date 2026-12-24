@@ -29,3 +29,12 @@ class PlainImportTests(unittest.TestCase):
                 source = self.directory / f"script.{suffix}"
                 source.write_bytes(b"One\r\nTwo\rThree\n")
                 self.assertEqual(read_script(source), "One\nTwo\nThree\n")
+
+    def test_utf32_byte_order_markers(self):
+        from codecs import BOM_UTF32_BE, BOM_UTF32_LE
+
+        for encoding, marker in (("utf-32-le", BOM_UTF32_LE), ("utf-32-be", BOM_UTF32_BE)):
+            with self.subTest(encoding=encoding):
+                source = self.directory / "script.txt"
+                source.write_bytes(marker + "Café".encode(encoding))
+                self.assertEqual(read_script(source), "Café")

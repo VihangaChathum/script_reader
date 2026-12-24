@@ -1,5 +1,6 @@
 """Import scripts and match recognized speech to their reading order."""
 
+import codecs
 import re
 import textwrap
 import unicodedata
@@ -73,7 +74,10 @@ class Script:
 
 
 def _decode_plain(data):
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+    # The little-endian UTF-32 marker starts with the UTF-16 marker.
+    if data.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        return data.decode("utf-32")
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return data.decode("utf-16")
     try:
         return data.decode("utf-8-sig")
