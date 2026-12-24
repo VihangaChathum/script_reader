@@ -128,7 +128,17 @@ def _slide_text(shapes):
 
 
 def read_script(path):
+    """Load editable, readable script text from a supported file."""
     path = Path(path)
+    text = _read_script(path)
+    if not WORD.search(text):
+        if path.suffix.lower() == ".pdf":
+            raise ValueError("No readable text was found in this PDF. Paste the script from a text copy.")
+        raise ValueError("No readable script text was found in this file.")
+    return text
+
+
+def _read_script(path):
     extension = path.suffix.lower()
     if extension in {".txt", ".md"}:
         try:

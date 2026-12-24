@@ -54,3 +54,8 @@ class PdfImportTests(unittest.TestCase):
         self.writer.add_blank_page(200, 200)
         self.assertEqual(self.read_pdf(), "Opening\n\nClosing")
         self.source.unlink()
+
+    def test_no_text_pdf_suggests_a_text_copy(self):
+        self.writer.add_blank_page(200, 200)
+        with self.assertRaisesRegex(ValueError, "text copy"):
+            self.read_pdf()

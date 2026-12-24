@@ -50,3 +50,15 @@ class PlainImportTests(unittest.TestCase):
         source.write_bytes(b"\xff\xfeA")
         with self.assertRaisesRegex(ValueError, "UTF-8"):
             read_script(source)
+
+    def test_empty_or_punctuation_only_files_have_actionable_error(self):
+        source = self.directory / "script.txt"
+        for contents in (b"", b" \n ", b"---"):
+            with self.subTest(contents=contents):
+                source.write_bytes(contents)
+                with self.assertRaisesRegex(ValueError, "No readable script text"):
+                    read_script(source)
+
+    def test_unsupported_file_type_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Choose a TXT"):
+            read_script(self.directory / "script.doc")

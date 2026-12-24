@@ -101,8 +101,6 @@ class ReaderApp:
             return
         try:
             content = read_script(path)
-            if not Script(content).words:
-                raise ValueError("No readable text was found. For scanned pages, paste the script as text.")
         except Exception as error:
             messagebox.showerror("Could not open the script", str(error), parent=self.root)
             return
