@@ -20,6 +20,20 @@ The first time you press **Start**, the app downloads the [40 MB English speech 
 - Press **Stop** to pause, then **Resume** to continue from the same spot. While paused, **Skip word** moves past a missed word and **Restart** clears reading progress. Edit the script to start a fresh reading session.
 - The built-in model recognizes English. For harder-to-recognize items such as numbers and abbreviations, write the words as you plan to say them.
 
+## File import details
+
+- TXT and Markdown accept UTF-8, Windows-1252, and UTF-16 or UTF-32 with a byte-order mark. Markdown stays editable as source text.
+- Word includes paragraphs and nested tables. Merged cells are read once.
+- PowerPoint uses speaker notes when present and falls back to slide text, including groups and tables.
+- PDF import uses selectable text. For scanned or password-protected files, paste from a text copy or open an unlocked copy.
+- Use **Ctrl+Z** in the editor to undo an import and recover the previous script.
+
+Run the test suite in PowerShell after installing the dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
 ## Microphone access
 
 Use **Mic settings** to open Windows Settings. Turn on **Microphone access** and **Let desktop apps access your microphone**. Windows keeps these settings for future sessions. The app uses the default microphone selected under **Settings > System > Sound > Input**. [Windows microphone permissions](https://support.microsoft.com/en-us/windows/privacy/turn-on-app-permissions-for-your-microphone-in-windows)

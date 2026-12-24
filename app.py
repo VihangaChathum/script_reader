@@ -104,8 +104,11 @@ class ReaderApp:
         except Exception as error:
             messagebox.showerror("Could not open the script", str(error), parent=self.root)
             return
-        self.editor.delete("1.0", "end")
-        self.editor.insert("1.0", content)
+        self.editor.edit_separator()
+        self.editor.replace("1.0", "end-1c", content)
+        self.editor.edit_separator()
+        self.editor.mark_set("insert", "1.0")
+        self.editor.see("1.0")
         self.status.set("Script loaded. Edit it here or press Start.")
 
     def show_editor(self):
