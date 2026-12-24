@@ -143,7 +143,8 @@ def read_script(path):
         slides = []
         for slide in Presentation(path).slides:
             notes = slide.notes_slide.notes_text_frame if slide.has_notes_slide else None
-            slides.append(notes.text.strip() if notes and notes.text.strip()
+            notes_text = notes.text.replace("\v", "\n").strip() if notes else ""
+            slides.append(notes_text if WORD.search(notes_text)
                           else "\n".join(_slide_text(slide.shapes)))
         return "\n\n".join(slides)
     if extension == ".pdf":

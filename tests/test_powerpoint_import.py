@@ -37,3 +37,11 @@ class PowerPointImportTests(unittest.TestCase):
         first.merge(table.cell(0, 1))
         first.text = "Merged header"
         self.assertEqual(self.read_deck(), "Grouped text\nMerged header")
+
+    def test_notes_keep_soft_breaks_and_ignore_placeholder_only_notes(self):
+        first = self.slide()
+        first.notes_slide.notes_text_frame.text = "Opening\vSecond line"
+        second = self.slide()
+        second.notes_slide.notes_text_frame.text = "…"
+        second.shapes.add_textbox(0, 0, 100, 100).text = "Visible fallback"
+        self.assertEqual(self.read_deck(), "Opening\nSecond line\n\nVisible fallback")
