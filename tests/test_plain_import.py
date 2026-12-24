@@ -38,3 +38,15 @@ class PlainImportTests(unittest.TestCase):
                 source = self.directory / "script.txt"
                 source.write_bytes(marker + "Café".encode(encoding))
                 self.assertEqual(read_script(source), "Café")
+
+    def test_rejects_binary_content_renamed_as_text(self):
+        source = self.directory / "script.txt"
+        source.write_bytes(b"PK\x03\x04\x00not a text document")
+        with self.assertRaisesRegex(ValueError, "binary data"):
+            read_script(source)
+
+    def test_invalid_text_encoding_has_actionable_error(self):
+        source = self.directory / "script.txt"
+        source.write_bytes(b"\xff\xfeA")
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            read_script(source)

@@ -102,7 +102,13 @@ def read_script(path):
     path = Path(path)
     extension = path.suffix.lower()
     if extension in {".txt", ".md"}:
-        text = _decode_plain(path.read_bytes())
+        try:
+            text = _decode_plain(path.read_bytes())
+        except UnicodeDecodeError as error:
+            raise ValueError("Could not decode this text file. Save a copy as UTF-8 and try again.") from error
+        if any(unicodedata.category(character) == "Cc" and character not in "\t\r\n\f"
+               for character in text):
+            raise ValueError("This file contains binary data. Open a plain text copy or paste the script.")
         return text.replace("\r\n", "\n").replace("\r", "\n")
     if extension == ".docx":
         from docx import Document
