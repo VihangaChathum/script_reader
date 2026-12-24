@@ -85,6 +85,19 @@ def _decode_plain(data):
         return data.decode("cp1252")
 
 
+def _word_table_rows(table):
+    seen_cells = set()
+    for row in table.rows:
+        texts = []
+        for cell in row.cells:
+            # The same underlying cell occupies every merged grid position.
+            if cell._tc not in seen_cells:
+                seen_cells.add(cell._tc)
+                texts.append(cell.text)
+        if texts:
+            yield " ".join(texts)
+
+
 def _slide_text(shapes):
     from pptx.enum.shapes import MSO_SHAPE_TYPE
 
@@ -117,7 +130,7 @@ def read_script(path):
         parts = []
         for block in Document(path).iter_inner_content():
             if isinstance(block, Table):
-                parts.extend(" ".join(cell.text for cell in row.cells) for row in block.rows)
+                parts.extend(_word_table_rows(block))
             else:
                 parts.append(block.text)
         return "\n".join(parts)

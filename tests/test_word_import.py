@@ -25,3 +25,10 @@ class WordImportTests(unittest.TestCase):
         table.cell(0, 1).text = "Second cell"
         self.document.add_paragraph("Closing")
         self.assertEqual(self.read_document(), "Opening\nFirst cell Second cell\nClosing")
+
+    def test_merged_cells_are_read_once_across_rows_and_columns(self):
+        table = self.document.add_table(rows=2, cols=3)
+        table.cell(0, 0).merge(table.cell(1, 1)).text = "Merged"
+        table.cell(0, 2).text = "Repeat"
+        table.cell(1, 2).text = "Repeat"
+        self.assertEqual(self.read_document(), "Merged Repeat\nRepeat")
